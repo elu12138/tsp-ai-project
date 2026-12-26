@@ -1,0 +1,10 @@
+algorithm,param_name,param_value,mean_length,std_length,mean_time_s
+GA,mutation_rate,0.02,703.6651,66.7162,0.1282
+GA,mutation_rate,0.08,568.4751,59.1903,0.1364
+GA,mutation_rate,0.15,574.0858,26.3487,0.1335
+GA,mutation_rate,0.3,574.4244,18.0164,0.1398
+GA,mutation_rate,0.5,512.7208,23.228,0.1522
+SA,cooling_rate,0.95,488.2486,5.3132,0.1109
+SA,cooling_rate,0.98,488.5131,26.2905,0.1107
+SA,cooling_rate,0.995,478.5728,11.6053,0.1074
+SA,cooling_rate,0.999,472.4146,12.9084,0.1054
