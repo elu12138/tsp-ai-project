@@ -103,3 +103,71 @@ def solve_ga(
         population = new_pop
 
     return best_route, history
+
+
+def solve_sa(
+    dist_matrix: NDArray[np.float64],
+    initial_temp: float = 1000.0,
+    cooling_rate: float = 0.995,
+    max_iter: int = 16000,
+    seed: int = 42,
+) -> tuple[list[int], list[float]]:
+    """模拟退火算法（SA）求解 TSP。
+
+    采用 2-opt 片段翻转邻域操作与 Metropolis 概率接受准则，
+    在高温阶段允许以一定概率接受劣解以跳出局部最优，随温度按几何规律下降收敛。
+
+    Args:
+        dist_matrix: 形状为 (N, N) 的对称距离矩阵。
+        initial_temp: 初始温度，必须大于 0。
+        cooling_rate: 指数降温系数，必须满足 0 < cooling_rate < 1。
+        max_iter: 最大迭代评估步数，必须大于等于 1。
+        seed: 固定随机种子。
+
+    Returns:
+        包含最优访问路径列表与等计算预算采样收敛历史的二元组。
+
+    Raises:
+        ValueError: 当超参数超出合法范围时抛出。
+    """
+    if initial_temp <= 0.0:
+        raise ValueError(f"initial_temp must be positive, got {initial_temp}")
+    if not 0.0 < cooling_rate < 1.0:
+        raise ValueError(f"cooling_rate must be in (0, 1), got {cooling_rate}")
+    if max_iter < 1:
+        raise ValueError(f"max_iter must be at least 1, got {max_iter}")
+
+    rng = random.Random(seed)
+    n = dist_matrix.shape[0]
+    curr_route = list(range(n))
+    rng.shuffle(curr_route)
+    curr_dist = route_length(curr_route, dist_matrix)
+
+    best_route = curr_route[:]
+    best_dist = curr_dist
+    temp = initial_temp
+    sample_interval = max(1, max_iter // 200)
+    history: list[float] = []
+
+    for step in range(max_iter):
+        i, j = sorted(rng.sample(range(n), 2))
+        cand_route = curr_route[:]
+        cand_route[i : j + 1] = reversed(cand_route[i : j + 1])
+        cand_dist = route_length(cand_route, dist_matrix)
+
+        delta = cand_dist - curr_dist
+        if delta < 0.0 or rng.random() < float(np.exp(-delta / max(temp, 1e-8))):
+            curr_route = cand_route
+            curr_dist = cand_dist
+            if curr_dist < best_dist:
+                best_dist = curr_dist
+                best_route = curr_route[:]
+
+        temp *= cooling_rate
+        if step % sample_interval == 0:
+            history.append(best_dist)
+
+    if not history:
+        history.append(best_dist)
+
+    return best_route, history
