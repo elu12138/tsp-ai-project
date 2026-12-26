@@ -1,0 +1,16 @@
+experiment:
+  name: "tsp_comparison_n30"
+  seeds: [42, 100, 2026]
+  num_cities: 30
+  output_raw_dir: "results/raw"
+  output_summary_dir: "results/summary"
+
+ga:
+  pop_size: 80
+  generations: 200
+  mutation_rate: 0.15
+
+sa:
+  initial_temp: 1000.0
+  cooling_rate: 0.995
+  max_iter: 16000
